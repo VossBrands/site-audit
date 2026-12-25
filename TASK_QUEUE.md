@@ -8,6 +8,7 @@
 | P0 | Search readiness checks | Local tests passed | Explicit observations, evidence limitations and appropriate statuses |
 | P0 | Accessibility/security/content heuristics and report | Local tests passed | Meaningful bounded findings, privacy-safe JSON and Markdown |
 | P0 | Synthetic fixture tests and cross-review | 90/90 integrated tests passed (Node 24.24.0) | Exact results recorded; independent review issues addressed |
+| P1 | Opt-in CI severity gate | 95/95 full local suite + 62/62 independent cases passed; hosted CI pending | Default behavior preserved, gate exit 1 with identical output only when reported failures meet threshold; input errors remain exit 2 |
 | P1 | Documentation, templates, and MIT license | Included in initial release | Review source provenance, local examples, policy and usage accuracy |
 | P0 | Authorized live HTTPS smoke | Windows smoke HTTP 200; Linux cloud DNS unavailable | One safe public request verified; expand only with authorization |
 | P0 | Platform compatibility, hosted CI and public release review | Linux/Windows locally checked; v0.1.0 candidate and PR CI passed | Verify exact candidate, source/history audit, license, and actual target-runtime checks |

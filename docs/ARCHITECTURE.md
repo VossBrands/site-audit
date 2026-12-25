@@ -25,7 +25,9 @@ Use Node.js 22+ standard APIs and split concerns into focused modules:
 | `src/search.mjs` | `checkSearch({input,parsed})` returns search-readiness findings. |
 | `src/quality.mjs` | `checkQuality({input,parsed})` returns static content, accessibility and security observations. |
 | `src/report.mjs` | `renderReport({input,parsed,findings},format)` returns a serialized report string; no network. |
-| `src/cli.mjs` | Parse mutually exclusive options, run authorized input, parse, checks and reporting; limit serialized report delivery to 2 MiB and return predictable exit code. |
+| `src/cli.mjs` | Parse mutually exclusive options and optional severity gate, run authorized input, parse, checks and reporting; limit serialized report delivery to 2 MiB and return predictable exit code. |
+
+The optional severity gate uses the same normalized finding status and severity as the report. Only failed observations at or above the inclusive threshold produce exit 1, with the full report delivered unchanged. By default completed audits return 0; input/report failures override any gate and return 2. No extra network access is involved.
 
 Finding shape:
 

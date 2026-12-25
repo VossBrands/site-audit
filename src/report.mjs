@@ -187,6 +187,20 @@ function markdownReport(data) {
   return lines.join('\n') + '\n';
 }
 
+/**
+ * The opt-in severity gate uses the same normalized status and severity
+ * shown by the report, so unknown or inapplicable evidence cannot fail it.
+ */
+export function failsSeverityGate(findings, minimumSeverity) {
+  if (!Array.isArray(findings) || findings.length > MAX_FINDINGS ||
+      !SEVERITIES.includes(minimumSeverity)) {
+    throw new TypeError('Invalid severity gate.');
+  }
+  const threshold = SEVERITIES.indexOf(minimumSeverity);
+  return findings.map(normalizeFinding).some(finding =>
+    finding.status === 'fail' && SEVERITIES.indexOf(finding.severity) <= threshold);
+}
+
 /** Return a versioned JSON string or a human-readable Markdown string. */
 export function renderReport(data, format = 'markdown') {
   if (format !== 'json' && format !== 'markdown') throw new RangeError('Unsupported report format.');

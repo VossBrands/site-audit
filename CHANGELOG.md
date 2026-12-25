@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Optional `--fail-on info|low|medium|high` CI severity gate. Completed reports remain identical; only failed observations meeting the inclusive threshold trigger exit 1. Default completion and error behavior are unchanged.
+
 ### Security
 
 - Hardened ignore rules for common local credential/key files and saved audit reports.

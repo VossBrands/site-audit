@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderReport } from '../src/report.mjs';
+import { failsSeverityGate, renderReport } from '../src/report.mjs';
 
 const fixture = {
   input: {
@@ -131,4 +131,21 @@ test('invalid or oversized data becomes controlled fallback; invalid formats thr
   assert.throws(() => renderReport(fixture, 'html'), /Unsupported report format/);
   assert.throws(() => renderReport({ ...fixture, findings: {} }, 'json'), /array of findings/);
   assert.throws(() => renderReport({ ...fixture, findings: Array(257).fill({}) }, 'json'), /Too many findings/);
+});
+
+
+test('severity gate evaluates only normalized failed observations, inclusively', () => {
+  const severity = ['high', 'medium', 'low', 'info'];
+  for (const [rank, level] of severity.entries()) {
+    for (const [minimum, threshold] of severity.entries()) {
+      assert.equal(failsSeverityGate([{ severity: level, status: 'fail' }], threshold), rank <= minimum);
+      for (const status of ['pass', 'unverified', 'not_applicable', 'unknown']) {
+        assert.equal(failsSeverityGate([{ severity: level, status }], threshold), false);
+      }
+    }
+  }
+  assert.equal(failsSeverityGate([], 'info'), false);
+  assert.equal(failsSeverityGate([{ status: 'fail', severity: 'unknown' }], 'info'), true);
+  assert.equal(failsSeverityGate([{ status: 'fail', severity: 'unknown' }], 'low'), false);
+  assert.throws(() => failsSeverityGate([], 'critical'));
 });

@@ -5,8 +5,8 @@ import { pathToFileURL } from 'node:url';
 export const HELP = `Voss Site Audit — static website readiness auditor
 
 Usage:
-  node src/cli.mjs --file <html> [--base-url <https-url>] [--format json|markdown]
-  node src/cli.mjs --url <public-https-url> [--format json|markdown]
+  node src/cli.mjs --file <html> [--base-url <https-url>] [--format json|markdown] [--fail-on info|low|medium|high]
+  node src/cli.mjs --url <public-https-url> [--format json|markdown] [--fail-on info|low|medium|high]
   node src/cli.mjs --help
 
 Options:
@@ -14,16 +14,19 @@ Options:
   --base-url   Optional HTTPS base for interpreting relative URLs in a local file.
   --url        Explicitly request a bounded single-page public HTTPS audit.
   --format     Output format: markdown (default) or json.
+  --fail-on    Optional CI gate: fail at the selected severity or higher.
   --help       Print this help text.
 
 Only use URLs you are authorized to inspect. This is a static, non-rendering
 audit; it does not check live search indexing, AI citations, or certify
-accessibility/security. Exit 0 means the audit completed, not all checks passed.
-Exit 2 means invalid arguments or an audit processing error.
+accessibility/security. Exit 0 means the audit completed and any selected gate
+was not triggered. Exit 1 means the report was completed with at least one
+failed check at or above the selected severity. Unverified checks do not
+trigger the gate. Exit 2 means invalid arguments or an audit processing error.
 `;
 
 const MAX_REPORT_BYTES = 2 * 1024 * 1024;
-const KNOWN_VALUES = new Set(['--file', '--url', '--base-url', '--format']);
+const KNOWN_VALUES = new Set(['--file', '--url', '--base-url', '--format', '--fail-on']);
 
 class UsageError extends Error {}
 
@@ -65,6 +68,7 @@ export function parseArgs(argv = []) {
   const url = values.get('--url');
   const baseUrl = values.get('--base-url');
   const format = values.get('--format') ?? 'markdown';
+  const failOn = values.get('--fail-on');
   if (Boolean(file) === Boolean(url)) {
     throw new UsageError('Choose exactly one of --file or --url.');
   }
@@ -74,7 +78,10 @@ export function parseArgs(argv = []) {
   if (!['json', 'markdown'].includes(format)) {
     throw new UsageError('--format must be json or markdown.');
   }
-  return { file, url, baseUrl, format, help: false };
+  if (failOn !== undefined && !['info', 'low', 'medium', 'high'].includes(failOn)) {
+    throw new UsageError('--fail-on must be info, low, medium or high.');
+  }
+  return { file, url, baseUrl, format, failOn, help: false };
 }
 
 /**
@@ -104,7 +111,7 @@ export async function main(argv = process.argv.slice(2), io = {
       { parseHtml },
       { checkSearch },
       { checkQuality },
-      { renderReport }
+      { renderReport, failsSeverityGate }
     ] = await Promise.all([
       import('./input.mjs'),
       import('./html.mjs'),
@@ -113,7 +120,7 @@ export async function main(argv = process.argv.slice(2), io = {
       import('./report.mjs')
     ]);
 
-    const { file, url, baseUrl, format } = options;
+    const { file, url, baseUrl, format, failOn } = options;
     const input = await readAuditInput({ file, url, baseUrl });
     const parsed = await parseHtml(input.html);
     const findings = [
@@ -125,8 +132,9 @@ export async function main(argv = process.argv.slice(2), io = {
         Buffer.byteLength(output, 'utf8') > MAX_REPORT_BYTES) {
       throw new Error('Invalid report.');
     }
+    const gateFailed = failOn !== undefined && failsSeverityGate(findings, failOn);
     io.stdout.write(output.endsWith('\n') ? output : `${output}\n`);
-    return 0;
+    return gateFailed ? 1 : 0;
   } catch {
     io.stderr.write('Voss Site Audit: audit could not complete. Check input type, HTML size, URL safety policy, network availability, or runtime compatibility. No report generated.\n');
     return 2;
