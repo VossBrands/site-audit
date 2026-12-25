@@ -21,7 +21,12 @@ are included.
 - A live HTTPS smoke in the Linux development environment failed safely because DNS was unavailable. A separate authorized Windows Node.js 26.13.1 smoke to the public documentation domain `https://example.com/` succeeded, HTTP 200, 25 observations. This verifies a single request, not broad site compatibility. Windows local suite: 89 passed, 0 failed, one symlink fixture skipped because symbolic links were not available.
 
 - Hosted CI on Node 22.24.0 passed 90 tests for the reviewed v0.1.0 feature candidate and its pull request. The local Windows symlink skip and Linux DNS limitation remain relevant.
-- Current documentation and ignore-rule hardening: offline Node 24.24.0 suite passed 90/90 tests; 22 synthetic credential/output paths matched ignore rules and 9 expected fixture/source/document paths remained visible. Hosted CI for this change remains pending.
+- Current documentation and ignore-rule hardening: offline Node 24.24.0 suite passed 90/90 tests; 22 synthetic credential/output paths matched ignore rules and 9 expected fixture/source/document paths remained visible. Hosted CI for this hardening passed 90/90 on the merged main revision.
+
+## Severity-gate feature candidate
+
+- An optional inclusive `--fail-on` threshold triggers exit 1 only for reported failed observations at or above the selected severity, preserving both output formats and the default completion status. Invalid input or processing failure remains exit 2.
+- Focused CLI/renderer test suite: 18/18 passed locally on Node 24.24.0. Independent synthetic oracle: 62/62 passed, including 50 byte-equivalence comparisons across five fixtures, two formats and five gate choices. No real network requests were made. Full candidate local suite: 95/95 passed. Windows Node 26.13.1: 94 passed, one unavailable symlink fixture skipped, zero failures. Hosted CI for this feature remains pending.
 
 ## Continuing gates
 

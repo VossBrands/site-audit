@@ -1,6 +1,6 @@
 # Report schema version 1
 
-The CLI emits one complete Markdown or JSON report to standard output. A nonzero exit code means the audit did not complete; do not treat standard error as report data. A successful exit means a report was produced, not that the audited page passed.
+The CLI emits one complete Markdown or JSON report to standard output on exit 0 or opt-in severity-gate exit 1. Exit 1 indicates a completed report containing at least one failed observation at or above the selected inclusive threshold (`--fail-on info|low|medium|high`). Pass, unverified and not-applicable observations do not trigger it. Exit 2 indicates invalid arguments or processing failure and no report; do not treat standard error as report data. Omission of the gate preserves exit 0 on completed audits. The gate changes only process status, not schema or report bytes. A successful exit does not mean the audited page passed every check.
 
 ## JSON contract
 

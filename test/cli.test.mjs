@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -70,4 +70,83 @@ test('invalid UTF-8 or oversized source is rejected without executing it', () =>
     const p=resolve(dir,'bad.html');writeFileSync(p,Buffer.from([0xff,0xfe,0x01]));assert.equal(cli('--file',p).status,2);
     writeFileSync(p,Buffer.alloc(1024*1024+1,'a'));assert.equal(cli('--file',p).status,2);
   } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+
+test('CLI optional severity gate preserves complete JSON and Markdown reports', () => {
+  for (const format of ['json', 'markdown']) {
+    const args = ['--file', fixture('needs-review.html'), '--base-url',
+      'https://studio.example/private', '--format', format];
+    const baseline = cli(...args);
+    assert.equal(baseline.status, 0, baseline.stderr);
+    for (const [threshold, status] of [['info', 1], ['low', 1], ['medium', 1], ['high', 0]]) {
+      const gated = cli(...args, '--fail-on', threshold);
+      assert.equal(gated.status, status, gated.stderr);
+      assert.equal(gated.stderr, '');
+      assert.equal(gated.stdout, baseline.stdout);
+    }
+  }
+});
+
+test('CLI gate excludes unverified, not applicable, and passed observations', () => {
+  const args = ['--file', fixture('healthy.html'), '--base-url',
+    'https://studio.example/pricing', '--format', 'json'];
+  const baseline = cli(...args);
+  const report = parseOutput(baseline);
+  assert.equal(report.summary.fail, 0);
+  assert.ok(report.summary.unverified > 0);
+  for (const threshold of ['info', 'low', 'medium', 'high']) {
+    const gated = cli(...args, '--fail-on', threshold);
+    assert.equal(gated.status, 0, gated.stderr);
+    assert.equal(gated.stderr, '');
+    assert.equal(gated.stdout, baseline.stdout);
+  }
+});
+
+test('CLI low-only fixture triggers low but not medium or high', () => {
+  const dir = mkdtempSync(resolve(tmpdir(), 'voss-site-audit-gate-'));
+  try {
+    const p = resolve(dir, 'low-only.html');
+    const html = readFileSync(fixture('healthy.html'), 'utf8')
+      .replace(/<meta name="viewport"[^>]*>/, '');
+    writeFileSync(p, html);
+    const args = ['--file', p, '--base-url', 'https://studio.example/pricing', '--format', 'json'];
+    const baseline = cli(...args);
+    const report = parseOutput(baseline);
+    const failed = report.findings.filter(f => f.status === 'fail');
+    assert.ok(failed.length > 0);
+    assert.ok(failed.every(f => f.severity === 'low'));
+    for (const [threshold, status] of [['info', 1], ['low', 1], ['medium', 0], ['high', 0]]) {
+      const gated = cli(...args, '--fail-on', threshold);
+      assert.equal(gated.status, status, gated.stderr);
+      assert.equal(gated.stdout, baseline.stdout);
+      assert.equal(gated.stderr, '');
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI rejects invalid, duplicate or missing gate values and preserves error precedence', () => {
+  const args = ['--file', fixture('healthy.html')];
+  for (const extra of [
+    ['--fail-on', 'critical-SYNTHETIC_PRIVATE_SENTINEL'],
+    ['--fail-on', 'MEDIUM'],
+    ['--fail-on'],
+    ['--fail-on', 'low', '--fail-on', 'high'],
+  ]) {
+    const invalid = cli(...args, ...extra);
+    assert.equal(invalid.status, 2);
+    assert.equal(invalid.stdout, '');
+    assert.doesNotMatch(invalid.stderr, /SYNTHETIC_PRIVATE_SENTINEL/);
+  }
+  for (const input of [
+    ['--file', fixture('missing-private-file-secret.html')],
+    ['--url', 'https://127.0.0.1/'],
+  ]) {
+    const invalid = cli(...input, '--fail-on', 'info', '--format', 'json');
+    assert.equal(invalid.status, 2);
+    assert.equal(invalid.stdout, '');
+    assert.doesNotMatch(invalid.stderr, /missing-private-file-secret|127\.0\.0\.1/);
+  }
 });

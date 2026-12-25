@@ -81,7 +81,15 @@ A missing header in a local file report is unverified because the HTTP response 
 
 See [the report schema](docs/REPORT-SCHEMA.md), [example JSON](docs/example-report.json) and [example Markdown](docs/EXAMPLE-REPORT.md) for reproducible machine-readable and human-readable outputs.
 
-Successful report generation returns exit code **0** even when findings fail. Invalid options, inaccessible inputs, blocked unsafe destinations and processing failures return **2** and no report. Do not interpret exit 0 as a passing website.
+By default, successful report generation returns exit code **0** even when findings fail. To use an explicit CI gate, add `--fail-on info|low|medium|high`. A completed audit returns **1** only when at least one reported `fail` has severity at or above the chosen threshold (inclusive); `info` matches any failed observation. Unverified, passed and not-applicable observations never trigger the gate. Both JSON and Markdown reports remain unchanged and complete on exit 1. Invalid options, inaccessible inputs, blocked unsafe destinations and processing failures return **2** and no report. Do not interpret exit 0 as a passing website.
+
+For example, to fail an offline CI step on medium or high findings while retaining its JSON report:
+
+```sh
+node src/cli.mjs --file fixtures/needs-review.html --format json --fail-on medium
+```
+
+This synthetic fixture triggers the gate. See the [usage guide](docs/USAGE.md#3-save-and-consume-a-report) for interpreting exit status and saving a report safely.
 
 ### Scope and limitations
 

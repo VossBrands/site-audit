@@ -97,7 +97,7 @@ PowerShell users can create the folder with
 `New-Item -ItemType Directory -Force .audit-output | Out-Null`, use the same
 audit commands with redirection, then inspect `$LASTEXITCODE`. Shell redirection can create, overwrite, or truncate a file
 even if the CLI fails; choose a new filename when preserving prior results.
-Check the exit code before consuming the report. Example output files are
+Check the exit code before consuming the report. Exit 1 with an explicitly selected gate still contains the complete report. Example output files are
 [example-report.json](example-report.json) and [EXAMPLE-REPORT.md](EXAMPLE-REPORT.md).
 They are synthetic examples, not evidence about a real website. Never replace
 them with a real report. The legacy root filenames `report.json` and
@@ -108,8 +108,17 @@ real customer reports or local captured HTML publicly.
 
 | Exit code | Meaning |
 | --- | --- |
-| 0 | Audit produced a report (or help was displayed). Findings may still fail. |
+| 0 | Audit produced a report (or help was displayed), and any selected gate did not trigger. Findings may still fail or be unverified. |
+| 1 | Audit completed with a failed observation that meets the explicitly selected severity gate. A complete report is available on stdout. |
 | 2 | Options, input, safety policy, transport, or processing failed. No report generated. |
+
+Add `--fail-on medium` to opt in to a CI gate that triggers only on `fail` observations with medium or high severity. Accepted thresholds are `info`, `low`, `medium`, and `high` (in ascending order). The threshold is inclusive: `info` matches all failed observations, while `high` matches only high-severity failures. Pass, unverified and not-applicable observations never trigger the gate at any severity. Omission preserves exit 0 for a completed audit. The gate changes only process status, not JSON or Markdown output; it does not initiate additional requests.
+
+```sh
+node src/cli.mjs --file fixtures/needs-review.html --format json --fail-on medium > .audit-output/gate-report.json
+```
+
+Create and restrict the output directory first as above. This intentionally incomplete synthetic page returns exit 1 with its complete report. A CI step can retain the report privately when triggered. Do not ignore exit 2 or publish real reports as public build artifacts.
 
 The CLI deliberately avoids echoing raw paths, URLs, or exception strings.
 Detailed input failures are intentionally generic. Check the command, local
