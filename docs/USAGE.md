@@ -40,8 +40,10 @@ node src/cli.mjs --file 'C:\path\to\your page.html' --format json
 Fictional example-domain URLs supply only base metadata. The base URL helps
 interpret relative links and canonical declarations; no HTTP request or DNS
 lookup is sent to it. Remove it if you lack the intended document address.
-If the URL includes a query, query information is omitted from report metadata
-and exact comparisons requiring that information remain unverified.
+Do not put secrets into a base URL: shell history and process arguments may
+retain it. If a non-sensitive URL includes a query, query information is omitted
+from report metadata and exact comparisons requiring that information remain
+unverified.
 
 Use an existing regular HTML file encoded in valid UTF-8. Choose an ordinary
 local filesystem for offline work, not an OS network mount or remotely mapped
@@ -52,7 +54,12 @@ most 1 MiB. Do not use a secret-containing page when producing a report for othe
 
 ## 2. Explicitly opt in to one public URL
 
-Only audit a site you have permission to inspect.
+Only audit a public site you have permission to inspect. Never pass credentials,
+session identifiers, signed links, access tokens or private information in URL
+paths or query strings. Accepted queries can be included in the HTTPS request;
+URLs may also be retained in shell history, process arguments or server logs,
+even when omitted from the generated report. Do not rely on report redaction
+to protect the original request.
 
 ```sh
 node src/cli.mjs --url 'https://example.com/' --format markdown
@@ -72,19 +79,32 @@ the intended document even if URL mode cannot connect.
 ## 3. Save and consume a report
 
 Markdown is the default. JSON is intended for downstream analysis and
-integration with existing scripts.
+integration with existing scripts. Treat all real audit inputs and generated
+reports as confidential unless authorized for disclosure. Keep them outside
+the repository when possible. For local experiments, the ignored
+`.audit-output/` directory is a convenience; it is not an access-control or
+encryption boundary. Limit file access to authorized operators.
+
+These examples use only synthetic fixtures:
 
 ```sh
-node src/cli.mjs --file fixtures/healthy.html --base-url 'https://studio.example/pricing' --format json > report.json
-node src/cli.mjs --file fixtures/needs-review.html --base-url 'https://studio.example/private' --format markdown > report.md
+mkdir -p .audit-output
+node src/cli.mjs --file fixtures/healthy.html --base-url 'https://studio.example/pricing' --format json > .audit-output/report.json
+node src/cli.mjs --file fixtures/needs-review.html --base-url 'https://studio.example/private' --format markdown > .audit-output/report.md
 ```
 
-PowerShell users may use the same commands with redirection, then inspect
-`$LASTEXITCODE`. Shell redirection can create, overwrite, or truncate a file
+PowerShell users can create the folder with
+`New-Item -ItemType Directory -Force .audit-output | Out-Null`, use the same
+audit commands with redirection, then inspect `$LASTEXITCODE`. Shell redirection can create, overwrite, or truncate a file
 even if the CLI fails; choose a new filename when preserving prior results.
 Check the exit code before consuming the report. Example output files are
 [example-report.json](example-report.json) and [EXAMPLE-REPORT.md](EXAMPLE-REPORT.md).
-They are synthetic examples, not evidence about a real website.
+They are synthetic examples, not evidence about a real website. Never replace
+them with a real report. The legacy root filenames `report.json` and
+`report.md` are also ignored, but ignore rules do not protect already tracked
+files, forced additions, copies, shell histories or public issue attachments.
+Before a commit or share, review staged paths and their contents; do not share
+real customer reports or local captured HTML publicly.
 
 | Exit code | Meaning |
 | --- | --- |

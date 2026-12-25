@@ -1,6 +1,6 @@
 # Project status
 
-## Initial release candidate
+## Initial public release
 
 Voss Site Audit is a dependency-free Node.js single-document static audit CLI.
 File input, opt-in HTTPS transport, parser, search and quality checks, report
@@ -20,11 +20,14 @@ are included.
   integrated suite.
 - A live HTTPS smoke in the Linux development environment failed safely because DNS was unavailable. A separate authorized Windows Node.js 26.13.1 smoke to the public documentation domain `https://example.com/` succeeded, HTTP 200, 25 observations. This verifies a single request, not broad site compatibility. Windows local suite: 89 passed, 0 failed, one symlink fixture skipped because symbolic links were not available.
 
-## Remaining gates
+- Hosted CI on Node 22.24.0 passed 90 tests for the reviewed v0.1.0 feature candidate and its pull request. The local Windows symlink skip and Linux DNS limitation remain relevant.
+- Current documentation and ignore-rule hardening: offline Node 24.24.0 suite passed 90/90 tests; 22 synthetic credential/output paths matched ignore rules and 9 expected fixture/source/document paths remained visible. Hosted CI for this change remains pending.
+
+## Continuing gates
 
 - Expand actual live HTTPS compatibility checks only under explicitly authorized scope.
 - Maintain regression coverage on Linux, Windows and the Node.js 22 CI runtime; no claim for untested platforms.
 - Verify the exact hosted CI candidate, immutable references, source/history
-  provenance, and final independent review before public release.
+  provenance, and independent review before any new release.
 - Keep results tied to specific observed evidence; do not claim complete
   accessibility, security, search visibility or runtime performance.

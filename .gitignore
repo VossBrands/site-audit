@@ -3,6 +3,24 @@ dist/
 coverage/
 .env
 .env.*
+.envrc
+.npmrc
+.netrc
+.pypirc
+credentials.json
+credentials.local.json
+secrets.json
+secrets.local.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+# Local audit outputs and captured input (never commit real reports).
 *.log
 .audit-output/
+/report.json
+/report.md
 .DS_Store

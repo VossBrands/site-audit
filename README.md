@@ -43,7 +43,7 @@ The CLI also defines an explicitly opted-in single-page URL mode:
 node src/cli.mjs --url https://example.com/ --format markdown
 ~~~
 
-Only use this mode on an authorized public site. The transport uses an unauthenticated HTTPS GET on the standard port, with no cookies, authentication headers, script execution or subordinate resource fetching. The public DNS hostname must be unambiguous ASCII, resolve exclusively to vetted public addresses, and be pinned for the connection. IP-literal URLs, credentials, ambiguous or reserved hostnames, and private/local/link-local destination addresses are rejected.
+Only use this mode on an authorized public site. The transport uses an unauthenticated HTTPS GET on the standard port, with no cookies, authentication headers, script execution or subordinate resource fetching. The public DNS hostname must be unambiguous ASCII, resolve exclusively to vetted public addresses, and be pinned for the connection. IP-literal URLs, URL userinfo, ambiguous or reserved hostnames, and private/local/link-local destination addresses are rejected. Do not supply signed URLs, access tokens or other secrets in URL paths or queries. A URL may be recorded in shell history, process arguments and server/access logs; an accepted URL query can be sent to its destination even though it is excluded from the report.
 
 Limits and support:
 
@@ -65,7 +65,7 @@ Use `--format markdown` for a human-readable report (default) or `--format json`
 | `not_applicable` | The check has no relevant subject in the supplied scope. |
 | `unverified` | Required evidence is missing or not available in this audit. |
 
-Severity describes the potential impact of the observed static issue, not a search-ranking or security score. Each finding has a stable identifier, category, status, severity, message, evidence and recommendation. Statuses and findings are not an overall certification. The renderer excludes raw HTML, file paths, target URLs, source headers and parser diagnostics; output uses bounded, controlled observations, with common sensitive patterns redacted as a defense in depth. Redaction is not a comprehensive secret scanner. The CLI limits serialized report delivery to 2 MiB.
+Severity describes the potential impact of the observed static issue, not a search-ranking or security score. Each finding has a stable identifier, category, status, severity, message, evidence and recommendation. Statuses and findings are not an overall certification. The renderer excludes raw HTML, file paths, target URLs, source headers and parser diagnostics; output uses bounded, controlled observations, with common sensitive patterns redacted as a defense in depth. Redaction is not a comprehensive secret scanner. The CLI limits serialized report delivery to 2 MiB. Treat generated reports as potentially sensitive and keep non-synthetic inputs and outputs outside version control, preferably outside the repository. If a local output directory is needed, use the ignored `.audit-output/` directory and restrict access to it. See the [usage guide](docs/USAGE.md#3-save-and-consume-a-report) for safe output examples. Ignore rules and report redaction do not make a file safe to share.
 
 ### Observed check families
 
@@ -91,7 +91,7 @@ Successful report generation returns exit code **0** even when findings fail. In
 - A sitemap, metadata field, accessible response, or structured-data record may support a readiness finding, but does not establish indexing or visibility.
 - A static accessibility heuristic does not certify WCAG compliance. A security-header observation does not establish a vulnerability or actual system security.
 - Malformed HTML, dynamic rendering, personalization, redirects, server behavior and limited parser coverage can affect observations. Unknown results must remain unverified.
-- Reports can be sensitive. Review the findings and evidence before sharing them; use synthetic files for examples and tests.
+- Reports can be sensitive. Never commit or publicly post real source documents, generated customer reports, secrets or captured production logs. Use fictional files for examples and tests; inspect and sanitize any content before authorized sharing.
 
 ## Verification and development
 
