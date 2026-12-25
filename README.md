@@ -52,7 +52,7 @@ Limits and support:
 - At most 1 MiB of HTML bytes and 16 KiB of response headers per HTTPS response. Only UTF-8 HTML (Content-Type `text/html` or `application/xhtml+xml`) and uncompressed/identity encoding are supported.
 - No automatic HTTP fallback, authentication, crawling, TLS certificate bypass, robots.txt requests or sitemap downloads.
 
-A live public HTTPS smoke in the development environment failed safely because DNS was unavailable; end-to-end live URL operation remains unverified. The destination checks are conservative; legitimate sites that require a nonstandard port, cross-origin redirect, compression or other unsupported behavior can be blocked. They are not a general-purpose SSRF containment service. Network behavior in unit tests is injected and synthetic: testing transport options is not equivalent to a verified connection to a live website.
+A Linux cloud smoke failed safely before connection because DNS was unavailable. A separate Windows Node.js 26.13.1 smoke to https://example.com/ succeeded (HTTP 200, 25 static observations); this verifies one request, not broad site compatibility. The destination checks are conservative; legitimate sites that require a nonstandard port, cross-origin redirect, compression or other unsupported behavior can be blocked. They are not a general-purpose SSRF containment service. Network behavior in unit tests is injected and synthetic: testing transport options is not equivalent to a verified connection to a live website.
 
 ### Output
 
