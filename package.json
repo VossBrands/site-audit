@@ -1,0 +1,15 @@
+{
+  "name": "@vossbrands/site-audit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dependency-free evidence-based static website readiness audit CLI.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "audit": "node src/cli.mjs",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
