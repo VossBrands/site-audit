@@ -14,7 +14,9 @@ Explain what you expected and what happened.
 
 Provide the CLI command with a synthetic local fixture. Include a minimal
 fictional HTML sample only if needed. Do not include private URLs, absolute
-file paths, credentials, customer records, or raw production pages.
+file paths, credentials, customer records, raw production pages, or real audit
+reports and logs. Use only synthetic examples and scrub copied commands or
+error output before posting.
 
 ## Environment
 

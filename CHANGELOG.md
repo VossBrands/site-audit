@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Security
+
+- Hardened ignore rules for common local credential/key files and saved audit reports.
+- Clarified safe local report storage, public sharing, and the original URL request privacy boundary.
+
+### Documentation
+
+- Updated status and contribution guidance following the initial public release.
+
+## 0.1.0
+
 ### Added
 
 - Initial single-document static audit implementation with guarded local/opt-in HTTPS input contract.
