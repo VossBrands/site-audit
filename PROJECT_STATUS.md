@@ -23,10 +23,10 @@ are included.
 - Hosted CI on Node 22.24.0 passed 90 tests for the reviewed v0.1.0 feature candidate and its pull request. The local Windows symlink skip and Linux DNS limitation remain relevant.
 - Current documentation and ignore-rule hardening: offline Node 24.24.0 suite passed 90/90 tests; 22 synthetic credential/output paths matched ignore rules and 9 expected fixture/source/document paths remained visible. Hosted CI for this hardening passed 90/90 on the merged main revision.
 
-## Severity-gate feature candidate
+## Severity-gate feature (merged, unreleased)
 
 - An optional inclusive `--fail-on` threshold triggers exit 1 only for reported failed observations at or above the selected severity, preserving both output formats and the default completion status. Invalid input or processing failure remains exit 2.
-- Focused CLI/renderer test suite: 18/18 passed locally on Node 24.24.0. Independent synthetic oracle: 62/62 passed, including 50 byte-equivalence comparisons across five fixtures, two formats and five gate choices. No real network requests were made. Full candidate local suite: 95/95 passed. Windows Node 26.13.1: 94 passed, one unavailable symlink fixture skipped, zero failures. Hosted CI for this feature remains pending.
+- Focused CLI/renderer test suite: 18/18 passed locally on Node 24.24.0. Independent synthetic oracle: 62/62 passed, including 50 byte-equivalence comparisons across five fixtures, two formats and five gate choices. No real network requests were made. Full candidate local suite: 95/95 passed. Windows Node 26.13.1: 94 passed, one unavailable symlink fixture skipped, zero failures. Hosted CI passed 95/95 tests with zero failures or skips on Node 22.24.0 for the merged revision `968727d7de43f4acedaca801d820049f1fa2aba1` ([main push run 51755662738](https://github.com/VossBrands/site-audit/actions/runs/51755662738)). The feature is included in main and remains unreleased.
 
 ## Continuing gates
 
